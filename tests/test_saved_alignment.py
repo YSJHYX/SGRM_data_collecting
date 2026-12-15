@@ -79,7 +79,7 @@ def test_no_common_tick_cannot_be_saved(tmp_path, monkeypatch):
             wrist.frames.append(_frame("right_wrist", stamp - 50_000_000, 20))
         sampler.sample_tick(i, tick(i), tick(i) + 100)
     report = controller.turn_off()
-    assert "No synchronized samples" in str(report.errors)
+    assert "没有同步有效的采样点" in str(report.errors)
     with pytest.raises(RuntimeError):
         controller.confirm("y")
     controller.confirm("n")

@@ -590,8 +590,8 @@ def test_12_readme_17d_ordering_matches_schema_constant() -> None:
 
 def test_13_readme_ahfe_slices_match_code() -> None:
     text = README_PATH.read_text(encoding="utf-8")
-    arm = re.search(r"Arm slice:\s*\[(\d+):(\d+)\]", text)
-    hand = re.search(r"Hand slice:\s*\[(\d+):(\d+)\]", text)
+    arm = re.search(r"机械臂切片\s*\[(\d+):(\d+)\]", text)
+    hand = re.search(r"灵巧手切片\s*\[(\d+):(\d+)\]", text)
     assert arm is not None and hand is not None
     assert (int(arm.group(1)), int(arm.group(2))) == ARM_SLICE
     assert (int(hand.group(1)), int(hand.group(2))) == HAND_SLICE
@@ -788,9 +788,9 @@ def test_curated_schema_constants_are_the_readme_contract() -> None:
     # README 数据流程图与状态表的代码侧 authority 检查
     text = README_PATH.read_text(encoding="utf-8")
     assert CURATED_SCHEMA_NAME == "rm65_sg100_dual_realsense_vla_curated"
-    assert "ADAPTER" in text and "NOT IMPLEMENTED YET" in text
-    assert "NOT GENERATED YET" in text
-    assert "TRAINING READY" not in text.replace("NOT TRAINING READY", "")
+    assert "尚未实现 pi05 适配器" in text
+    assert "不会生成" in text
+    assert "原始数据不能直接用于训练" in text
 
 
 # ------------------------------------------- v1 freeze: causality / segment
@@ -952,7 +952,7 @@ def test_curated_native_rate_not_recoverable_is_stated(
 
 def test_readme_states_native_rate_limitation_and_sop() -> None:
     text = README_PATH.read_text(encoding="utf-8")
-    assert "NOT EXACTLY RECOVERABLE" in text
-    assert "CONFIGURED RATE" in text and "OBSERVED RATE" in text
-    assert "Reserved" in text  # C/A/D/E 保留键章节
-    assert "不是录制开始" in text
+    assert "无法完整还原原始数据流" in text
+    assert "配置频率" in text and "实际观测频率" in text
+    assert "保留按键" in text  # C/A/D/E 保留键章节
+    assert "尚未开始录制" in text

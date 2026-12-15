@@ -536,7 +536,7 @@ def validate_episode(
         try:
             sync = alignment(arrays)
             if any(not np.array_equal(arrays[k], value) for k, value in sync.items()):
-                errors.append("Stored alignment differs from source timestamps")
+                errors.append("保存的同步结果与来源时间戳不一致")
             aligned = sync["sync_valid"]
             spans = sync["sync_span_ns"]
             metrics["sync_valid_ratio"] = float(np.mean(aligned[1:])) if n > 1 else 0.0
@@ -544,14 +544,14 @@ def validate_episode(
                 float(np.max(spans)) * 1e-6 if np.any(spans >= 0) else None
             )
             if not errors and not np.any(aligned):
-                errors.append("No synchronized samples across all enabled sources")
+                errors.append("没有同步有效的采样点，请检查各路数据的时间戳和有效性")
             elif np.any(spans > sync["sync_limit_ns"]):
                 warnings.append(
-                    "Source skew exceeds one sampling interval. Check sync_valid."
+                    "各路数据的时间差超过一个采样周期，请检查 sync_valid。"
                 )
             elif not errors and not np.all(aligned[1:]):
                 warnings.append(
-                    "Some ticks lack fresh valid sources. Check sync_valid."
+                    "部分采样点缺少时效范围内的有效数据，请检查 sync_valid。"
                 )
         except (ValueError, KeyError) as exc:
             errors.append(str(exc))

@@ -108,7 +108,7 @@ class SynchronizedSampler:
         try:
             self._sample_loop()
         except Exception as exc:
-            self.error = f"Sampler stopped: {type(exc).__name__}: {exc}"
+            self.error = f"采样器已停止，错误为 {type(exc).__name__}: {exc}"
             import logging
 
             logging.exception(self.error)

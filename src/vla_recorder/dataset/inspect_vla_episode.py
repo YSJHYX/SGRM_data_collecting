@@ -281,11 +281,11 @@ def _format(summary: dict[str, object]) -> str:
 
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Read-only RAW/Curated VLA episode inspector"
+        description="只读检查原始或清洗后的 VLA 录制数据"
     )
     parser.add_argument(
         "episode",
-        help="RAW episode_XXXXXX.npz、curated episode 目录或 trajectory.npz",
+        help="原始文件 episode_XXXXXX.npz、清洗后的片段目录或 trajectory.npz",
     )
     return parser
 

@@ -1,10 +1,44 @@
-# Hardware checkout
+# 硬件与同步验收指南
 
-1. Use the same OS and Python version for both processes. Never mix a native host with a VM or WSL guest. Verify with python -c "import time; print(time.get_clock_info('monotonic'))" on both sides. On this Windows host Python 3.12 used GetTickCount64 (15.625 ms resolution) and 3.13 used QueryPerformanceCounter (100 ns resolution). Resolution alone does not establish accuracy.
-2. Stop any demo publisher. Keep the original recording dashboard closed so it does not own cameras or the UDP port. Run the separate teleoperation process with --telemetry-publish 127.0.0.1:5560 --telemetry-publish-hz 100.
-3. Launch vla-web, enter distinct D455 and D405 serials and select a writable directory. Prepare devices. Check live images and UDP status.
-4. Record ten seconds. Review both streams, quality and synchronization ratio, then discard. Repeat and save. Only the saved episode should consume an index.
-5. Run vla-inspect on the NPZ. Check camera ages, sequence gaps, writer errors and synchronization metrics. For physical timing, place a common flashing source in both fields of view, log its transitions on the same clock, and compare image changes to the event log. Repeat under load. Report latency and spread separately for each camera. Host timestamps alone cannot verify exposure alignment.
-6. With an idle test publisher, stop publishing and check that stale status prevents starting. Reconnect and verify restart and reset. Close devices and reopen.
+本指南用于检查同一台电脑上的遥测、相机和录制器。**录制器只接收数据。停止录制不会停止机器人运动。** 请在独立的遥操程序中操作机器人。
 
-Stopping capture never stops robot motion. Use the separate robot interface for all robot operations.
+## 1. 确认两个进程使用相同的时钟
+
+建议发送端和录制端使用同一操作系统和相同版本的 Python。不要把一个进程放在宿主机、另一个放在虚拟机或 WSL 中。在两个进程各自的 Python 环境里执行以下命令。
+
+~~~shell
+python -c "import time; print(time.get_clock_info('monotonic'))"
+~~~
+
+检查时钟实现和分辨率。在本项目的 Windows 测试机上，Python 3.12 使用 `GetTickCount64`，分辨率为 15.625 毫秒。Python 3.13 使用 `QueryPerformanceCounter`，分辨率为 100 纳秒。在设备 SDK 支持的前提下，建议两端都使用 Python 3.13。**分辨率不能代表实际同步精度。**
+
+## 2. 接入遥测和相机
+
+1. 关闭模拟遥测发送端和原项目的录制工作台，避免端口或相机被占用。
+2. 启动独立的遥操程序，附加参数 `--telemetry-publish 127.0.0.1:5560 --telemetry-publish-hz 100`。
+3. 运行 `vla-web`，打开[本机工作台](http://127.0.0.1:8090)。分别填写头部 D455 和腕部 D405 的序列号，选择可写的保存目录。
+4. 点击**准备设备**。确认 UDP 在线，两路画面持续更新且位置正确。
+
+## 3. 验证落盘数据
+
+录制约 10 秒，结束后回放两路画面，检查同步率和最大时间差。先丢弃一次，再重复录制并保存。仅保存成功的片段应占用正式编号。
+
+~~~shell
+vla-inspect recording/vla_raw/episode_000000.npz
+~~~
+
+按实际编号替换路径。检查相机帧的时延、遥测序号缺口、写入错误和同步指标。对少量样本逐行核对以下内容。
+
+- 第 0 行不计入同步率。其余行的 `timestamp_ns` 应严格递增，30 Hz 下间隔约 33.33 毫秒。
+- 各有效来源的时间戳不得晚于该行的采样时刻。时间差 `sync_span_ns` 超过 `sync_limit_ns` 时，`sync_valid` 应为假。
+- 按 `head_rgb_frame_index` 和 `wrist_rgb_frame_index` 查找同编号媒体目录下的 `head/rgb/` 和 `right_wrist/rgb/` 图像。例如索引 12 对应 `000012.jpg`。对比相机原始帧号可以识别重复帧。
+
+## 4. 实测曝光时间差
+
+主机收到图像时，曝光已经完成。若任务对曝光时刻敏感，请让两台相机同时拍摄同一个闪烁光源，并用同一主机时钟记录光源亮灭的时间。将两路图像中亮度变化的时刻分别与事件日志对比。在正常负载和高负载下重复测试，分别记录两台相机的延迟、波动和相互时间差。
+
+## 5. 验证断流与恢复
+
+在机器人静止、使用测试发送端的条件下，停止发送遥测。确认超时后无法开始新录制。恢复遥测后，依次验证重录、丢弃并清空缓存、关闭设备和重新连接。
+
+[返回使用说明](../README.md)

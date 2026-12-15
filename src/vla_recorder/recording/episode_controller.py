@@ -493,7 +493,7 @@ class EpisodeController:
                 self.validation_report is None
                 or self.validation_report.quality == "FAIL"
             ):
-                raise RuntimeError("Validation failed. Discard or reset this episode.")
+                raise RuntimeError("校验失败，请丢弃本条或重置缓存。")
             assert self.candidate_arrays is not None and self.pending_dir is not None
             # Independent episode annotations; never change RAW arrays or validity.
             tags = []

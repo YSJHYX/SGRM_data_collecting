@@ -456,7 +456,7 @@ def build_curated_episode(
 
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Build curated 30 Hz causal-transition episode from raw VLA NPZ"
+        description="从原始 NPZ 中筛选符合因果顺序的状态转移，生成 30 Hz 清洗数据"
     )
     parser.add_argument("raw_episode", help="recording/vla_raw/episode_XXXXXX.npz")
     parser.add_argument(
@@ -486,25 +486,25 @@ def main() -> None:
         allow_empty=args.allow_empty,
     )
     print(
-        f"raw ticks: {result.report['raw_tick_count']} "
-        f"accepted: {result.accepted_count} "
-        f"rejected: {result.rejected_count}"
+        f"原始采样点 {result.report['raw_tick_count']} "
+        f"通过 {result.accepted_count} "
+        f"拒绝 {result.rejected_count}"
     )
     print(
-        "invalid reasons: "
+        "拒绝原因 "
         + (json.dumps(result.report["invalid_reason_counts"], sort_keys=True) or "{}")
     )
     print(
-        f"segments: {result.report['segment_count']} "
-        f"offsets: {result.report['segment_offsets']}"
+        f"连续片段数 {result.report['segment_count']} "
+        f"片段偏移量 {result.report['segment_offsets']}"
     )
-    print(f"training blockers: {result.report['training_blockers']}")
+    print(f"训练前待解决的问题 {result.report['training_blockers']}")
     if result.written:
         assert result.episode_dir is not None
-        print(f"CURATED: {result.episode_dir}")
-        print(f"validation: {result.validation.quality}")
+        print(f"清洗数据已保存至 {result.episode_dir}")
+        print(f"校验结果为 {result.validation.quality}")
     else:
-        print("NOT WRITTEN: no training-valid transition; see report above")
+        print("未写入文件。没有符合训练条件的状态转移，请查看上方报告。")
         raise SystemExit(1)
 
 

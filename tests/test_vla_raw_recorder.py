@@ -834,10 +834,10 @@ def test_cli_asks_dagger_after_save_confirmation(monkeypatch) -> None:
     monkeypatch.setattr("builtins.input", input_answer)
     recorder_cli.main()
     assert prompts == [
-        "READY (输入 On): ",
-        "Keep this episode? [Y/N/Reset]: ",
+        "已就绪（输入 On 开始） ",
+        "保存本条？[Y 保存 / N 丢弃 / Reset 丢弃并清空缓存] ",
         "该条数据是否为 DAgger 数据？[d/D=是，Enter/N=否]: ",
-        "READY (输入 On): ",
+        "已就绪（输入 On 开始） ",
     ]
 
 
@@ -990,7 +990,7 @@ def test_head_only_camera_only_ready_has_no_fake_wrist_or_robot_data(
         "telemetry_valid",
     ):
         assert not arrays[key].any(), key
-    with pytest.raises(RuntimeError, match="Validation failed"):
+    with pytest.raises(RuntimeError, match="校验失败"):
         controller.handle_input("Y")
     assert not list(tmp_path.glob("episode_*.npz"))
     controller.handle_input("N")
