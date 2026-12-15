@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vla-recorder"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "opencv-python-headless>=4.8"]
+
+[project.optional-dependencies]
+camera = ["pyrealsense2"]
+web = ["Flask>=3"]
+dev = ["pytest>=8", "ruff"]
+
+[project.scripts]
+vla-record = "vla_recorder.recording.run_vla_raw_recorder:main"
+vla-web = "vla_recorder.web_ui.app:main"
+vla-inspect = "vla_recorder.dataset.inspect_vla_episode:main"
+vla-curate = "vla_recorder.dataset.build_curated_episode:main"
+vla-mock-publisher = "vla_recorder.telemetry.mock:main"
+
+[tool.setuptools.package-data]
+"vla_recorder.web_ui" = ["static/*", "templates/*"]
